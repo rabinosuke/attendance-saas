@@ -32,6 +32,12 @@ upstream platform_upstream {
     server ${PLATFORM_UPSTREAM} resolve;
 }
 
+# 打刻APIの転送先。
+upstream attendance_upstream {
+    zone attendance_dns 64k;
+    server ${ATTENDANCE_UPSTREAM} resolve;
+}
+
 # HTTP：正式なホスト名に一致しない要求の受け口。
 server {
     listen 8080 default_server;
@@ -130,6 +136,17 @@ server {
 
         proxy_set_header Connection "";
         proxy_pass http://platform_upstream;
+
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # 打刻の登録リクエストをattendance-apiへ転送する。
+    location = /api/attendance/punches {
+        include /etc/nginx/snippets/proxy-headers.conf;
+
+        proxy_set_header Connection "";
+        proxy_pass http://attendance_upstream;
 
         proxy_hide_header Cache-Control;
         add_header Cache-Control "no-store" always;

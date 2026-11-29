@@ -34,12 +34,14 @@ services:
       FRONTEND_UPSTREAM: frontend:3000
       # 共通APIの転送先。platform-apiサービス内の3000番。
       PLATFORM_UPSTREAM: platform-api:3000
+      # 打刻APIの転送先。attendance-apiサービス内の3000番。
+      ATTENDANCE_UPSTREAM: attendance-api:3000
       # Docker内のDNSへ、サービス名に対応するIPを問い合わせる。
       NGINX_RESOLVER: 127.0.0.11
       # 生成した設定ファイルを保存する、コンテナ内のディレクトリ。
       NGINX_ENVSUBST_OUTPUT_DIR: "/etc/nginx/conf.d"
-      # この5つの環境変数だけ、テンプレート内で値に置き換える。
-      NGINX_ENVSUBST_FILTER: "^(APP_ORIGIN|APP_HOST|FRONTEND_UPSTREAM|PLATFORM_UPSTREAM|NGINX_RESOLVER)$$"
+      # この6つの環境変数だけ、テンプレート内で値に置き換える。
+      NGINX_ENVSUBST_FILTER: "^(APP_ORIGIN|APP_HOST|FRONTEND_UPSTREAM|PLATFORM_UPSTREAM|ATTENDANCE_UPSTREAM|NGINX_RESOLVER)$$"
 
     volumes:
     # Nginx全体の設定。
@@ -123,6 +125,14 @@ services:
         condition: service_healthy
     stdin_open: true
     tty: true
+    command: npm run dev -- --hostname 0.0.0.0
+
+  attendance-api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    volumes:
+      - ./attendance-api:/app
     command: npm run dev -- --hostname 0.0.0.0
 
   db:
